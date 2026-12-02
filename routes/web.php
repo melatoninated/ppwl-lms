@@ -1,8 +1,9 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\MateriController;
+use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\MataPelajaranController;
+use App\Http\Controllers\MateriController;
 use App\Http\Controllers\PostController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,9 +13,19 @@ Route::get('/', function () {
 
 Route::get('/posts', [PostController::class, 'index']);
 
+// Google SSO
+Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])
+    ->name('google.redirect');
+
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])
+    ->name('google.callback');
+
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
+
+    Route::post('/notifikasi/baca-semua', [DashboardController::class, 'bacaSemua'])
+        ->name('notifikasi.baca');
 
     // Mata Pelajaran
     Route::get('/mata-pelajaran', [MataPelajaranController::class, 'index'])

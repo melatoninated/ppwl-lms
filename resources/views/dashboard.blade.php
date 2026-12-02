@@ -63,7 +63,47 @@
         .navbar-right {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 14px;
+        }
+
+        .notif-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .notif-badge {
+            background: #e53e3e;
+            color: #ffffff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .notif-read-btn {
+            padding: 7px 12px;
+            border: none;
+            border-radius: 6px;
+            background: #315efb;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+
+        .notif-read-btn:hover {
+            background: #244bd1;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
         }
 
         .user-name {
@@ -94,6 +134,17 @@
             max-width: 1150px;
             margin: 0 auto;
             padding: 40px 25px 60px;
+        }
+
+        /* ALERT */
+        .status-alert {
+            margin-bottom: 22px;
+            padding: 13px 16px;
+            border: 1px solid #287b55;
+            border-radius: 8px;
+            background: #173d31;
+            color: #9de8bd;
+            font-size: 14px;
         }
 
         /* PAGE TITLE */
@@ -220,7 +271,7 @@
             background: #244bd1;
         }
 
-        /* ACCOUNT INFORMATION */
+        /* ACCOUNT INFORMATION & NOTIFICATIONS */
         .account-card {
             margin-top: 25px;
             padding: 24px;
@@ -255,6 +306,36 @@
             overflow-wrap: anywhere;
         }
 
+        .notif-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #394252;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        .notif-item:last-child {
+            border-bottom: none;
+        }
+
+        .notif-item.unread {
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .notif-item.read {
+            opacity: 0.65;
+            color: #c5cedd;
+        }
+
+        .notif-time {
+            color: #8795aa;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
         /* FOOTER */
         .footer {
             padding: 22px;
@@ -280,6 +361,7 @@
 
             .navbar-right {
                 gap: 10px;
+                flex-wrap: wrap;
             }
 
             .user-name {
@@ -351,6 +433,28 @@
         </nav>
 
         <div class="navbar-right">
+            @if ($user->isAdmin())
+                @php $unreadCount = $user->unreadNotifications->count(); @endphp
+                <div class="notif-group">
+                    <span class="notif-badge">
+                        Notifikasi: {{ $unreadCount }}
+                    </span>
+
+                    @if ($unreadCount > 0)
+                        <form method="POST" action="{{ route('notifikasi.baca') }}">
+                            @csrf
+                            <button type="submit" class="notif-read-btn">
+                                Tandai semua dibaca
+                            </button>
+                        </form>
+                    @endif
+                </div>
+            @endif
+
+            @if ($user->avatar)
+                <img src="{{ $user->avatar }}" alt="avatar" referrerpolicy="no-referrer" class="user-avatar">
+            @endif
+
             <span class="user-name">
                 {{ $user->name }}
             </span>
@@ -376,6 +480,12 @@
                 Kelola aktivitas pembelajaran melalui halaman ini.
             </p>
         </section>
+
+        @if (session('status'))
+            <div class="status-alert">
+                {{ session('status') }}
+            </div>
+        @endif
 
         <!-- WELCOME -->
         <section class="welcome">
@@ -532,6 +642,22 @@
                 </div>
 
             </div>
+
+        </section>
+
+        <!-- NOTIFICATIONS -->
+        <section class="account-card">
+
+            <h3>Notifikasi Terbaru</h3>
+
+            @forelse ($notifikasi as $n)
+                <div class="notif-item {{ $n->read_at ? 'read' : 'unread' }}">
+                    <span>{{ $n->data['pesan'] ?? $n->data['message'] ?? 'Notifikasi baru' }}</span>
+                    <small class="notif-time">{{ $n->created_at->diffForHumans() }}</small>
+                </div>
+            @empty
+                <p style="color:#aeb9ca; font-size:13px;">Belum ada notifikasi.</p>
+            @endforelse
 
         </section>
 

@@ -21,4 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*')
                 || $request->expectsJson(),
         );
-    })->create();
+    })
+    // Matikan auto-discovery agar listener Login lama (SendLoginConfirmationNotification)
+    // tidak terdaftar otomatis dan tidak mengirim email ganda.
+    ->withEvents(discover: false)
+    ->create();

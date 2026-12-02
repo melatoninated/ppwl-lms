@@ -253,7 +253,7 @@ class MataPelajaranController extends Controller
 
         $kelas = MataPelajaran::where(
             'kode_kelas',
-            Str::upper(trim($validated['kode_kelas']))
+            Str::upper(($validated['kode_kelas']))
         )
             ->where('is_active', true)
             ->first();
